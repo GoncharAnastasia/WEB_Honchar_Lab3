@@ -1,9 +1,153 @@
 <!DOCTYPE html>
-<html>
+<html lang="uk">
 <head>
-    <title>Lab 4</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Лабораторна робота 4</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background: #f4f6f9;
+            color: #222;
+        }
+
+        h1 {
+            text-align: center;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+            background: white;
+            padding: 20px;
+            border-radius: 14px;
+            box-shadow: 0 0 12px rgba(0, 0, 0, 0.08);
+        }
+
+        textarea {
+            width: 100%;
+            min-height: 90px;
+            margin-top: 10px;
+            margin-bottom: 15px;
+            padding: 10px;
+            font-size: 16px;
+            resize: vertical;
+        }
+
+        .controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        button, select {
+            padding: 10px 14px;
+            font-size: 15px;
+        }
+
+        .output {
+            margin-top: 20px;
+            padding: 15px;
+            background: #eef3ff;
+            border-radius: 10px;
+            white-space: pre-wrap;
+        }
+
+        .note {
+            margin-top: 10px;
+            color: #555;
+            font-size: 14px;
+        }
+
+        .example-btns {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+    </style>
 </head>
 <body>
-    <h1>Lab 4</h1>
+    <div class="container">
+        <h1>Лабораторна робота №4</h1>
+        <h2>Розробка бібліотек у JavaScript</h2>
+
+        <p>Введіть масив чисел через кому. Для розрідженого масиву використовуйте слово <b>undefined</b>.</p>
+
+        <div class="example-btns">
+            <button onclick="fillNormalArray()">Приклад звичайного масиву</button>
+            <button onclick="fillSparseArray()">Приклад розрідженого масиву</button>
+        </div>
+
+        <textarea id="arrayInput" placeholder="Наприклад: 5, 2, 9, 1, 7, undefined, 4, 6"></textarea>
+
+        <div class="controls">
+            <select id="sortMethod">
+                <option value="swapSort">Сортування обміном</option>
+                <option value="selectionSort">Сортування мінімальних елементів</option>
+                <option value="insertionSort">Сортування вставками</option>
+                <option value="shellSort">Сортування Шелла</option>
+                <option value="quickSort">Сортування Хоара</option>
+            </select>
+
+            <select id="sortOrder">
+                <option value="asc">За зростанням</option>
+                <option value="desc">За спаданням</option>
+            </select>
+
+            <button onclick="runSort()">Сортувати</button>
+        </div>
+
+        <div class="output" id="output">Тут буде результат сортування.</div>
+        <div class="note">Для лабораторної можна робити скріншоти роботи кожного методу окремо.</div>
+    </div>
+
+    <script src="sortLibrary.js"></script>
+    <script>
+        function fillNormalArray() {
+            document.getElementById('arrayInput').value = '34, 7, 23, 32, 5, 62, 78, 1, 56, 12'
+        }
+
+        function fillSparseArray() {
+            document.getElementById('arrayInput').value = '34, undefined, 23, 5, undefined, 62, 1, 56, undefined, 12'
+        }
+
+        function parseInputArray(input) {
+            return input.split(',').map(item => {
+                let value = item.trim()
+                if (value === 'undefined') return undefined
+                return Number(value)
+            })
+        }
+
+        function runSort() {
+            const input = document.getElementById('arrayInput').value.trim()
+            const method = document.getElementById('sortMethod').value
+            const ascending = document.getElementById('sortOrder').value === 'asc'
+            const output = document.getElementById('output')
+
+            if (!input) {
+                output.textContent = 'Будь ласка, введіть масив.'
+                return
+            }
+
+            let array = parseInputArray(input)
+
+            if (array.some(item => item !== undefined && Number.isNaN(item))) {
+                output.textContent = 'Помилка: введіть тільки числа або undefined.'
+                return
+            }
+
+            const result = SortLibrary[method](array, ascending)
+
+            output.textContent =
+                'Початковий масив: ' + JSON.stringify(array) + '\n\n' +
+                'Відсортований масив: ' + JSON.stringify(result.array) + '\n\n' +
+                'Кількість порівнянь: ' + result.comparisons + '\n' +
+                'Кількість обмінів / переміщень: ' + result.swaps
+        }
+    </script>
 </body>
 </html>
